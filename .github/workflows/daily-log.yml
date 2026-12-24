@@ -1,0 +1,29 @@
+name: Daily Dev Log
+
+on:
+  schedule:
+    # Runs every day at 9:00 AM IST (03:30 UTC)
+    - cron: '30 3 * * *'
+  workflow_dispatch: # Allows manual trigger from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-log:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Append today's date to log.md
+        run: |
+          echo "- $(date -u +'%Y-%m-%d %H:%M UTC') — Daily check-in" >> log.md
+
+      - name: Commit and push
+        run: |
+          git config user.name "Mohammed Ali Shaikh"
+          git config user.email "mohammadalisshaikh@gmail.com"
+          git add log.md
+          git diff --cached --quiet || git commit -m "chore: daily dev log check-in"
+          git push
